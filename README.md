@@ -1,99 +1,100 @@
 # library-rea
 
-Reverse-engineering workspace for **[Interaction Library · Jungik Lee](https://library.jjangik.kr/)**.
+Ruang kerja untuk merekayasa balik **[Interaction Library · Jungik Lee](https://library.jjangik.kr/)**.
 
-This repository collects network captures, a recovered site dump, and a written reverse-engineering report for the target site. The goal is to document how the site works (structure, assets, runtime behavior, and interaction modules) based on observed evidence.
+Repositori ini mengumpulkan rekaman jaringan, salinan aset situs, dan laporan analisis tentang cara kerja situs sasaran berdasarkan bukti yang diamati: struktur, aset, perilaku saat dijalankan, dan modul interaksi.
 
-## Repository contents
+## Isi repositori
 
-| Path | Description |
+| Lokasi | Keterangan |
 |---|---|
-| `REVERSE-ENGINEERING-library.jjangik.kr.md` | Main reverse-engineering report (architecture, routing, runtime contract, and per-interaction notes). |
-| `library.jjangik.kr.har` | Original HAR network capture (malformed/truncated). |
-| `library.jjangik.kr.repaired.har` | Repaired/trimmed HAR with recovered entries (partial coverage). |
-| `library.jjangik.kr.playwright.har` | Playwright-captured HAR. |
-| `library.jjangik.kr.playwright.full.har` | Larger Playwright-captured HAR. |
-| `site_dump/` | Static assets fetched from the live site for analysis (HTML/CSS/JS/fonts/images/interaction modules). |
-| `package.json` / `package-lock.json` | Local tooling metadata (Playwright dev dependency used for capture). |
+| `REVERSE-ENGINEERING-library.jjangik.kr.md` | Laporan utama tentang arsitektur, navigasi, kontrak saat dijalankan, dan setiap demo interaktif. |
+| `library.jjangik.kr.repaired.har` | Rekaman HAR yang diperbaiki dan dipangkas; cakupannya sebagian (97 entri). |
+| `library.jjangik.kr.playwright.full.har` | Rekaman HAR yang diambil dengan Playwright (184 entri). |
+| `site_dump/` | Salinan HTML, CSS, JavaScript, data, dan modul interaksi situs untuk dianalisis. Kini juga memuat jalur gambar lokal bernomor dan penanda `.contoh`. |
+| `package.json` / `package-lock.json` | Metadata alat lokal; Playwright tercantum sebagai dependensi pengembangan untuk perekaman. |
 
-## Target summary
+## Ringkasan situs sasaran
 
-`library.jjangik.kr` is a static, single-page 3D bookshelf/desk showcase built with **Three.js** (and GSAP). It presents 11 small interaction experiments as books/notebooks. No first-party application backend/API was observed in the captured traffic; requests are for static assets plus Google Analytics.
+`library.jjangik.kr` adalah pameran rak buku dan meja 3D satu halaman tanpa backend aplikasi yang teramati. Situs ini dibuat dengan **Three.js** dan GSAP, serta menampilkan 11 eksperimen interaksi kecil sebagai buku atau buku catatan. Pengunjung dapat menjelajahi rak dan tampilan alternatifnya, membuka buku untuk mencoba interaksi, serta membaca bagian Tentang dan Kontak.
 
-Key observations (see the report for details):
-- Entry point: `site_dump/index.html` bootstraps the scene and loads `shelf.js`.
-- Core runtime: `site_dump/shelf.js` (scene, navigation/hash routing, lazy interaction mounting).
-- Interaction registry: `site_dump/interactions/registry.js` (11 modules under `site_dump/interactions/*`).
-- Shared helpers: `site_dump/interactions/_shared/`.
-- Persistence/telemetry observed: `localStorage` key `library:sound` and GA4 events (`page_view`, `scroll`, `sound`, `email_click`, `sample_enter`, `notebook_open`).
+Temuan utama (rincian ada di laporan):
 
-## The report
+- Titik masuk: `site_dump/index.html`, yang menyiapkan halaman dan memuat `shelf.js`.
+- Pengendali utama: `site_dump/shelf.js` untuk adegan 3D, navigasi berbasis hash, dan pemuatan demo sesuai kebutuhan.
+- Daftar demo: `site_dump/interactions/registry.js` (11 modul di `site_dump/interactions/`).
+- Fungsi bantu bersama: `site_dump/interactions/_shared/`.
+- Penyimpanan dan telemetri yang teramati: kunci `localStorage` `library:sound` dan peristiwa GA4 seperti `page_view`, `scroll`, `sound`, `email_click`, `sample_enter`, dan `notebook_open`.
 
-Read the full analysis here:
+## Laporan analisis
+
+Baca laporan lengkap di:
 
 - [`REVERSE-ENGINEERING-library.jjangik.kr.md`](./REVERSE-ENGINEERING-library.jjangik.kr.md)
 
-## Notes
+## Catatan
 
-- The original HAR is truncated/malformed; `library.jjangik.kr.repaired.har` was produced by trimming to the last parseable entry boundary (partial coverage).
-- `node_modules/` is not intended to be committed; a `.gitignore` is included. If dependencies were committed previously, remove them from tracking with `git rm -r --cached node_modules`.
-- This repository is for analysis/documentation purposes. All rights to the original site content and assets belong to their respective owner (Jungik Lee / library.jjangik.kr).
+- Rekaman HAR awal yang dianalisis rusak atau terpotong. `library.jjangik.kr.repaired.har` diselamatkan dengan memangkas data sampai batas entri terakhir yang masih dapat dibaca, sehingga cakupannya hanya sebagian.
+- `node_modules/` tidak dimaksudkan untuk dimasukkan ke repositori; `.gitignore` sudah mengabaikannya.
+- Repositori ini ditujukan untuk analisis dan dokumentasi. Hak atas konten serta aset asli tetap milik pemiliknya, Jungik Lee / library.jjangik.kr.
 
-## Local image replacements
+## Mengganti gambar dengan file lokal
 
-The local copy under `site_dump/` is configured to load raster images from numbered local PNG files instead of the site's original image paths. These changes affect only this workspace; they do not change the live `library.jjangik.kr` website.
+Salinan di `site_dump/` telah diatur untuk memuat gambar raster dari file PNG lokal bernomor, bukan dari path gambar asli situs. Perubahan ini hanya berlaku pada salinan lokal di workspace dan **tidak mengubah situs live** `library.jjangik.kr`.
 
-### Replacing a placeholder
+### Cara mengganti penanda gambar
 
-Each `N.contoh` file is a text marker, **not an image**. To supply an image, put a real PNG in the same folder with the matching number and `.png` extension. For example:
+Setiap file `N.contoh` adalah penanda teks, **bukan file gambar**. Untuk memasang gambar:
 
-1. Open `site_dump/interactions/zoom-mosaic/images/`.
-2. Add your PNG as `1.png` to replace slot `1.contoh`.
-3. Repeat for the remaining numbered slots.
+1. Buka folder demo yang disebutkan di tabel berikut.
+2. Letakkan file gambar PNG bernomor sama di folder `images/` tersebut. Contoh: tambahkan `1.png` di `site_dump/interactions/zoom-mosaic/images/` untuk mengisi posisi `1.contoh`.
+3. Ulangi untuk nomor lainnya.
 
-You may leave the `.contoh` marker in place or remove it. The page requests the `.png` path only, so a slot remains empty or produces a local 404 until its PNG is present. Renaming a JPEG file to `.png` does not convert its format; convert it to PNG first. Filenames use lowercase `.png` and must match the number exactly.
+File `.contoh` boleh dibiarkan atau dihapus. Halaman hanya meminta file `.png`; sebelum PNG tersedia, gambar dapat kosong atau permintaan lokal menghasilkan 404. Mengganti nama JPEG menjadi `.png` tidak mengubah formatnya—konversikan file ke PNG terlebih dahulu. Nama file dan ekstensi harus sama persis, termasuk huruf kecil pada `.png`.
 
-### Image slots by demo
+### Jumlah dan pemetaan gambar per demo
 
-| Demo folder | Slots | Number-to-source mapping / notes |
+| Folder demo | Jumlah | Isi / pemetaan nomor |
 |---|---:|---|
-| `site_dump/interactions/cursor-wake/images/` | 18 | `1.png`–`18.png` replace the 18 generated poster artworks. The artwork generated by code remains as a fallback until a local image loads. |
-| `site_dump/interactions/depth-scroll/images/` | 18 | In order: `20, 37, 13, 43, 25, 29, 41, 39, 14, 07, 22, 18, 42, 01, 21, 26, 23, 47`. |
-| `site_dump/interactions/index-lens/images/` | 12 | In order: `04, 06, 08, 09, 16, 32, 34, 38, 45, 46, 13, 21`. |
-| `site_dump/interactions/infinite-2d-grid/images/` | 48 | `1.png` corresponds to source photo `01`, `2.png` to `02`, and so on through `48.png` → `48`. |
-| `site_dump/interactions/light-table/images/` | 13 | `1.png`–`12.png` correspond to demo photos `01`–`12`; `13.png` is the separate bookshelf-card image. |
-| `site_dump/interactions/photo-draw/images/` | 16 | `1.png`–`16.png` correspond to source photos `01`–`16`. |
-| `site_dump/interactions/scroll-bend/images/` | 8 | In order: `10, 24, 35, 15, 02, 36, 19, 27`. |
-| `site_dump/interactions/spiral-wind/images/` | 36 | `1.png` corresponds to source photo `01`, continuing in order through `36.png` → `36`. |
-| `site_dump/interactions/strung-type/images/` | 1 | `1.png` is the separate bookshelf-card image. The demo artwork itself is generated from text/code and does not use photos. |
-| `site_dump/interactions/velocity-reel/images/` | 12 | In order: `03, 05, 17, 28, 31, 40, 44, 48, 11, 12, 30, 33`. |
-| `site_dump/interactions/zoom-mosaic/images/` | 48 | `1.png` corresponds to source photo `01`, `2.png` to `02`, and so on through `48.png` → `48`. |
+| `site_dump/interactions/cursor-wake/images/` | 18 | `1.png`–`18.png` mengganti 18 poster yang semula dibuat oleh kode. Poster bawaan tetap menjadi gambar cadangan sampai gambar lokal berhasil dimuat. |
+| `site_dump/interactions/depth-scroll/images/` | 18 | Urutan ID foto sumber: `20, 37, 13, 43, 25, 29, 41, 39, 14, 07, 22, 18, 42, 01, 21, 26, 23, 47`. |
+| `site_dump/interactions/index-lens/images/` | 12 | Urutan ID foto sumber: `04, 06, 08, 09, 16, 32, 34, 38, 45, 46, 13, 21`. |
+| `site_dump/interactions/infinite-2d-grid/images/` | 48 | `1.png` untuk foto sumber `01`, `2.png` untuk `02`, hingga `48.png` untuk `48`. |
+| `site_dump/interactions/light-table/images/` | 13 | `1.png`–`12.png` untuk foto demo `01`–`12`; `13.png` untuk gambar sampul demo pada rak utama. |
+| `site_dump/interactions/photo-draw/images/` | 16 | `1.png`–`16.png` masing-masing untuk foto sumber `01`–`16`. |
+| `site_dump/interactions/scroll-bend/images/` | 8 | Urutan ID foto sumber: `10, 24, 35, 15, 02, 36, 19, 27`. |
+| `site_dump/interactions/spiral-wind/images/` | 36 | `1.png` untuk foto sumber `01`, berurutan sampai `36.png` untuk `36`. |
+| `site_dump/interactions/strung-type/images/` | 1 | `1.png` untuk gambar sampul demo pada rak. Isi demo berupa tipografi yang digambar oleh kode dan tidak memakai foto. |
+| `site_dump/interactions/velocity-reel/images/` | 12 | Urutan ID foto sumber: `03, 05, 17, 28, 31, 40, 44, 48, 11, 12, 30, 33`. |
+| `site_dump/interactions/zoom-mosaic/images/` | 48 | `1.png` untuk foto sumber `01`, `2.png` untuk `02`, hingga `48.png` untuk `48`. |
 
-### Shared images for the bookshelf and page metadata
+Demo `cursor-wake` semula menggunakan ilustrasi poster buatan kode, bukan file foto. Delapan belas posisi gambar lokal disediakan agar posternya juga dapat diganti.
 
-Put these numbered files in `site_dump/assets/images/`:
+### Gambar bersama untuk rak dan metadata halaman
 
-| File | Used for |
+Simpan file berikut di `site_dump/assets/images/`:
+
+| File | Kegunaan |
 |---|---|
-| `1.png` | Clock decoration image/texture |
-| `2.png` | Decorative print image on the bookshelf |
-| `3.png` | Horizontal rug texture |
-| `4.png` | Tall rug texture |
-| `5.png` | Browser favicon and app icon |
-| `6.png` | Social-sharing / Open Graph preview image |
+| `1.png` | Gambar atau tekstur dekorasi jam |
+| `2.png` | Gambar cetak dekoratif di rak |
+| `3.png` | Tekstur permadani horizontal |
+| `4.png` | Tekstur permadani vertikal |
+| `5.png` | Ikon tab browser dan ikon aplikasi |
+| `6.png` | Gambar pratinjau berbagi sosial (Open Graph) |
 
-Bookshelf preview images for other demos reuse the numbered images in those demo folders, so they do not require extra slots. In total there are **230 demo-folder slots plus 6 shared slots: 236 `.contoh` markers**. The same logical 48 source photos have separate numbered slots in the grid and mosaic folders so those demos can be customized independently.
+Gambar sampul demo lain pada rak menggunakan kembali file bernomor dari folder demo terkait, jadi tidak membutuhkan posisi tambahan. Jumlah keseluruhan adalah **230 penanda gambar di folder demo + 6 penanda bersama = 236 file `.contoh`**. Grid dan mosaic memiliki salinan posisi foto masing-masing agar kedua demo dapat diubah secara terpisah.
 
-The image references are local, but this does not make the entire page fully offline: Three.js, GSAP, and some fonts may still load from external CDNs. See [`site_dump/IMAGE-MOCKUPS.md`](./site_dump/IMAGE-MOCKUPS.md) for the image-slot notes alongside the dump.
+Gambar raster kini menggunakan path lokal. Namun, halaman belum sepenuhnya luring: Three.js, GSAP, dan beberapa font masih dapat dimuat dari CDN eksternal. Catatan teknis gambar juga tersedia di [`site_dump/IMAGE-MOCKUPS.md`](./site_dump/IMAGE-MOCKUPS.md).
 
-## Local inspection
+## Menjalankan salinan lokal
 
-The dumped site is static. To browse the captured assets locally, serve `site_dump/` with any static file server, for example:
+Salinan situs ini bersifat statis. Untuk melihatnya, sajikan folder `site_dump/` dengan server file statis, misalnya:
 
 ```bash
 npx serve site_dump
-# or
+# atau
 python3 -m http.server -d site_dump 8080
 ```
 
-> Some features may behave differently when not served from the original origin (and external CDN/analytics requests may be unavailable offline).
+> Beberapa fitur dapat berperilaku berbeda saat tidak dibuka dari origin aslinya. CDN eksternal atau analitik juga mungkin tidak tersedia ketika luring.
