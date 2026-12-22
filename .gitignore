@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log
+
+# Playwright / browser artifacts
+playwright-report/
+test-results/
+.playwright/
+
+# Temp / local
+/tmp/
+*.tmp
+
+# Environment
+.env
+.env.*
+!.env.example
