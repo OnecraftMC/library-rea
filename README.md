@@ -39,6 +39,10 @@ Read the full analysis here:
 - `node_modules/` is not intended to be committed; a `.gitignore` is included. If dependencies were committed previously, remove them from tracking with `git rm -r --cached node_modules`.
 - This repository is for analysis/documentation purposes. All rights to the original site content and assets belong to their respective owner (Jungik Lee / library.jjangik.kr).
 
+## Local image replacements
+
+Numbered local image slots are documented in [`site_dump/IMAGE-MOCKUPS.md`](./site_dump/IMAGE-MOCKUPS.md). Replace each `N.contoh` placeholder by adding your own PNG as `N.png` in the same folder. The site requests only the `.png` names; the `.contoh` files are text placeholders.
+
 ## Local inspection
 
 The dumped site is static. To browse the captured assets locally, serve `site_dump/` with any static file server, for example:
